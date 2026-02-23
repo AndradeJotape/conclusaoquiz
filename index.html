@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Enigma</title>
+    <style>
+        /* --- CSS: Estilização e Animações --- */
+        
+        @import url('https://fonts.googleapis.com/css2?family=Creepster&family=Roboto+Mono:wght@400;700&display=swap');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: #050505;
+            color: #ff0000;
+            font-family: 'Roboto Mono', monospace;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            background-image: radial-gradient(circle, #1a0000 0%, #000000 80%);
+        }
+
+        /* Fundo com pontos de interrogação e chaves flutuando */
+        .floating-element {
+            position: absolute;
+            font-size: 2rem;
+            opacity: 0.1;
+            color: #ff0000;
+            animation: float 10s infinite linear;
+            user-select: none;
+        }
+
+        @keyframes float {
+            0% {
+                transform: translateY(100vh) rotate(0deg);
+                opacity: 0;
+            }
+            10% {
+                opacity: 0.15;
+            }
+            90% {
+                opacity: 0.15;
+            }
+            100% {
+                transform: translateY(-100px) rotate(360deg);
+                opacity: 0;
+            }
+        }
+
+        /* Animação de pulsação no fundo */
+        @keyframes pulse {
+            0% { box-shadow: inset 0 0 50px #300000; }
+            50% { box-shadow: inset 0 0 150px #520000; }
+            100% { box-shadow: inset 0 0 50px #300000; }
+        }
+
+        body {
+            animation: pulse 4s infinite ease-in-out;
+        }
+
+        .container {
+            text-align: center;
+            z-index: 10;
+            position: relative;
+            padding: 30px;
+            border: 1px solid #300000;
+            background: rgba(0, 0, 0, 0.85);
+            box-shadow: 0 0 30px rgba(139, 0, 0, 0.3);
+        }
+
+        h1 {
+            font-family: 'Creepster', cursive;
+            font-size: 2.5rem;
+            text-shadow: 2px 2px 0px #570000;
+            margin-bottom: 30px;
+            letter-spacing: 3px;
+        }
+
+        /* Input estilizado */
+        input[type="text"] {
+            background: #000;
+            border: 2px solid #570000;
+            color: #ff0000;
+            padding: 15px;
+            font-size: 1.2rem;
+            font-family: 'Roboto Mono', monospace;
+            outline: none;
+            width: 300px;
+            text-align: center;
+            transition: all 0.3s;
+            text-transform: uppercase;
+        }
+
+        input[type="text"]:focus {
+            border-color: #ff0000;
+            box-shadow: 0 0 15px #ff0000;
+        }
+
+        /* Botão */
+        button {
+            margin-top: 20px;
+            background: #300000;
+            color: #ff0000;
+            border: 1px solid #ff0000;
+            padding: 10px 30px;
+            font-family: 'Creepster', cursive;
+            font-size: 1.5rem;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        button:hover {
+            background: #ff0000;
+            color: #000;
+            box-shadow: 0 0 20px #ff0000;
+        }
+
+        /* Mensagem de Resultado */
+        #message {
+            margin-top: 30px;
+            font-size: 1.1rem;
+            min-height: 60px;
+            font-weight: bold;
+            line-height: 1.5;
+            padding: 10px;
+        }
+
+        /* Animação de erro (tremor) */
+        .shake {
+            animation: shake 0.5s;
+            color: #ff4444 !important;
+        }
+
+        @keyframes shake {
+            0% { transform: translate(1px, 1px) rotate(0deg); }
+            10% { transform: translate(-1px, -2px) rotate(-1deg); }
+            20% { transform: translate(-3px, 0px) rotate(1deg); }
+            30% { transform: translate(3px, 2px) rotate(0deg); }
+            40% { transform: translate(1px, -1px) rotate(1deg); }
+            50% { transform: translate(-1px, 2px) rotate(-1deg); }
+            60% { transform: translate(-3px, 1px) rotate(0deg); }
+            70% { transform: translate(3px, 1px) rotate(1deg); }
+            80% { transform: translate(-1px, -1px) rotate(1deg); }
+            90% { transform: translate(1px, 2px) rotate(0deg); }
+            100% { transform: translate(1px, -2px) rotate(-1deg); }
+        }
+
+        /* Animação de sucesso */
+        .success {
+            animation: glow 1.5s ease-in-out infinite alternate;
+            color: #00ff00 !important;
+        }
+
+        @keyframes glow {
+            from {
+                text-shadow: 0 0 5px #00ff00, 0 0 10px #00ff00;
+            }
+            to {
+                text-shadow: 0 0 20px #00ff00, 0 0 30px #00ff00;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Elementos flutuantes no fundo -->
+    <div id="floating-container"></div>
+
+    <div class="container">
+        <h1>? Enigma ?</h1>
+        
+        <input type="text" id="answerInput" placeholder="???" autocomplete="off">
+        <br>
+        <button onclick="checkAnswer()">Desvendar</button>
+
+        <p id="message"></p>
+    </div>
+
+    <script>
+        /* --- JavaScript: Lógica e Animação do Fundo --- */
+
+        // Criar elementos flutuantes no fundo
+        function createFloatingElements() {
+            const container = document.getElementById('floating-container');
+            const elements = ['?', '?', '?', '🔑', '🔑', '?'];
+            
+            for (let i = 0; i < 20; i++) {
+                const el = document.createElement('div');
+                el.className = 'floating-element';
+                el.innerText = elements[Math.floor(Math.random() * elements.length)];
+                el.style.left = Math.random() * 100 + 'vw';
+                el.style.animationDuration = (Math.random() * 5 + 8) + 's';
+                el.style.animationDelay = (Math.random() * 5) + 's';
+                el.style.fontSize = (Math.random() * 1.5 + 1.5) + 'rem';
+                container.appendChild(el);
+            }
+        }
+
+        createFloatingElements();
+
+        // Verificar a resposta
+        function checkAnswer() {
+            const input = document.getElementById('answerInput').value;
+            const messageBox = document.getElementById('message');
+            const inputField = document.getElementById('answerInput');
+
+            // Limpa classes anteriores
+            messageBox.classList.remove('shake', 'success');
+            void messageBox.offsetWidth;
+
+            // Normaliza a entrada (remove espaços e converte para minúsculo)
+            const normalizedInput = input.trim().toLowerCase();
+
+            // Verifica a resposta
+            if (normalizedInput === "chave") {
+                // Resposta Correta
+                messageBox.classList.add('success');
+                messageBox.innerHTML = "Parabéns meu amor, a chave está debaixo de onde reunimos toda a família em horários específicos!! Depois que encontrar, basta abrir a porta";
+                
+                // Efeito visual no input
+                inputField.style.borderColor = "#00ff00";
+                inputField.style.color = "#00ff00";
+                inputField.disabled = true;
+                
+            } else {
+                // Resposta Errada
+                messageBox.style.color = "#ff0000";
+                messageBox.innerText = "Errado... Tente novamente.";
+                
+                // Adiciona o tremor
+                messageBox.classList.add('shake');
+                
+                // Limpa o input
+                inputField.value = "";
+            }
+        }
+
+        // Permite enviar pressionando Enter
+        document.getElementById("answerInput").addEventListener("keypress", function(event) {
+            if (event.key === "Enter") {
+                checkAnswer();
+            }
+        });
+    </script>
+</body>
+</html>
